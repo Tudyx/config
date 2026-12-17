@@ -22,7 +22,7 @@ Each modifier belongs to one layer, so shortcuts don't clash:
 
 | Modifier                    | Owner                         | Examples                                               |
 |-----------------------------|-------------------------------|--------------------------------------------------------|
-| `Super`                     | GNOME (desktop)               | `Super+1..4` workspace, `Super+Shift+1..4` move window |
+| `Super`                     | GNOME (desktop)               | `Super+1` Ghostty, `Super+3` Firefox (focus app on its workspace), `Super+2,4` workspace, `Super+Shift+1..4` move window |
 | `Alt+number`                | apps with tabs                | go to tab N in Ghostty and Firefox                     |
 | `Ctrl+Shift`, `Ctrl+Alt`    | the terminal (Ghostty)        | new tab, splits, copy/paste, move between splits       |
 | `Ctrl`, `Alt+letter`        | programs inside the terminal  | fish, Helix                                            |
