@@ -14,7 +14,13 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Commands {
-    Log,
+    /// Graph of the current branch and the remote main branch since they forked.
+    /// The branch is rebased when the graph is a single line through `<remote>/<main>`.
+    Log {
+        /// Show the graph of every branch, remote and tag, like `gitk --all`.
+        #[arg(short, long)]
+        all: bool,
+    },
     Prune,
     Main,
     Rebase,
@@ -68,7 +74,7 @@ fn main() -> anyhow::Result<()> {
     };
 
     match args.command {
-        Commands::Log => context.log(),
+        Commands::Log { all } => context.log(all),
         Commands::Prune => context.prune(),
         Commands::Rebase => context.rebase(),
         Commands::Switch { remote, branch } => context.switch(branch, remote),
@@ -94,12 +100,27 @@ impl Context<'_> {
         Ok(())
     }
 
-    fn log(&self) -> anyhow::Result<()> {
+    fn log(&self, all: bool) -> anyhow::Result<()> {
         let remote = self.remote;
         let main_branch = self.main_branch;
+        let graph = |revisions: &[&str]| -> anyhow::Result<()> {
+            // Not xshell: its `run_interactive` echoes the long format string first.
+            let status = std::process::Command::new("git")
+                .args(["log", "--graph", "--date=relative"])
+                .arg("--format=%C(yellow)%h%C(reset) %C(auto)%d%C(reset) %s %C(dim)(%an, %ad)%C(reset)")
+                .args(revisions)
+                .status()?;
+            ensure!(status.success(), "git log failed");
+            Ok(())
+        };
+        if all {
+            return graph(&["--all"]);
+        }
         cmd!(self.sh, "git fetch {remote} {main_branch}").run_echo()?;
-        cmd!(self.sh, "git log --oneline {remote}/{main_branch}^..").run_echo()?;
-        Ok(())
+        let upstream = format!("{remote}/{main_branch}");
+        let fork_point = cmd!(self.sh, "git merge-base HEAD {upstream}").read()?;
+        // Stop at the fork point: `{fork_point}^@` is its parents, or nothing for a root commit.
+        graph(&["HEAD", &upstream, "--not", &format!("{fork_point}^@")])
     }
 
     fn prune(&self) -> anyhow::Result<()> {
