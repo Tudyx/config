@@ -24,23 +24,13 @@ gsettings set $WM switch-to-workspace-right "['<Super>Page_Down', '<Super>KP_Nex
 gsettings set $WM switch-to-workspace-up "[]"
 gsettings set $WM switch-to-workspace-down "[]"
 
-# Ghostty lives on workspace 1 and Firefox on workspace 3: the auto-move-windows
-# extension opens their windows there.
-gnome-extensions enable auto-move-windows@gnome-shell-extensions.gcampax.github.com
-dconf write /org/gnome/shell/extensions/auto-move-windows/application-list \
-  "['$GHOSTTY:1', '$FIREFOX:3']"
-
-# The dock order matters: GNOME's switch-to-application-N targets the Nth dock
-# app. Ghostty is 1st and Firefox 3rd, matching their workspaces.
+# Super+1 and Super+3 focus Ghostty and Firefox (switching to their workspace),
+# the 1st and 3rd dock apps. Super+2 and Super+4 switch workspace.
+# Super+Shift+N moves the current window to workspace N. Alt+N is left to apps
+# (tabs).
 gsettings set org.gnome.shell favorite-apps \
   "['$GHOSTTY', 'org.gnome.Nautilus.desktop', '$FIREFOX']"
-
-# Super+Shift+N moves the current window to workspace N, leaving Alt+N to apps
-# (tabs). Super+1 and Super+3 focus Ghostty and Firefox (launching them if
-# needed). Focusing the app, rather than only switching to its workspace, also
-# moves the keyboard focus when it was on another monitor. Super+2 and Super+4
-# only switch workspace. The Ubuntu Dock has its own Super+N hotkeys: turn them
-# off so GNOME's shortcuts apply.
+# The Ubuntu Dock has its own Super+N hotkeys.
 gsettings set org.gnome.shell.extensions.dash-to-dock hot-keys false
 for i in 1 2 3 4; do
   # Clear them too: the Ubuntu 22.04 dock may keep them despite hot-keys false.
