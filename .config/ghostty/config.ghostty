@@ -9,3 +9,6 @@ keybind = ctrl+a>l=goto_split:right
 # so the shell jumps to the beginning of the line
 keybind = ctrl+a>a=text:\x01
 keybind = ctrl+a>ctrl+a=text:\x01
+
+# New tab like in the browser (fish's ctrl+t transpose-chars is given up)
+keybind = ctrl+t=new_tab
