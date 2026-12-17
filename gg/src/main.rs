@@ -116,7 +116,7 @@ impl Context<'_> {
         if all {
             return graph(&["--all"]);
         }
-        cmd!(self.sh, "git fetch {remote} {main_branch}").run_echo()?;
+        cmd!(self.sh, "git fetch --quiet {remote} {main_branch}").run()?;
         let upstream = format!("{remote}/{main_branch}");
         let fork_point = cmd!(self.sh, "git merge-base HEAD {upstream}").read()?;
         // Stop at the fork point: `{fork_point}^@` is its parents, or nothing for a root commit.
